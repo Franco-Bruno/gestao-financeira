@@ -4,24 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gestão Financeira</title>
-  <style>
-    body { font-family: Arial, sans-serif; max-width: 640px; margin: 24px auto; padding: 0 16px; background: #f4f6f9; color: #1f2937; }
-    h1 { font-size: 1.4rem; margin-bottom: 12px; }
-    .resumo-topo { background: #ffffff; padding: 14px; border-radius: 10px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .menus { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
-    .menus button { padding: 10px; border: none; border-radius: 8px; background: #e5e7eb; cursor: pointer; font-weight: bold; }
-    .menus button.ativo { background: #2563eb; color: #ffffff; }
-    .card { background: #ffffff; padding: 18px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); display: none; }
-    .card.ativo { display: block; }
-    label { display: block; margin-top: 10px; font-weight: bold; font-size: 0.9rem; }
-    input { width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
-    .btn-acao { margin-top: 12px; padding: 10px 16px; background: #16a34a; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
-    ul { list-style: none; padding: 0; margin-top: 14px; }
-    li { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #e5e7eb; }
-    .btn-del { background: #dc2626; color: #fff; border: none; border-radius: 4px; padding: 4px 8px; cursor: pointer; }
-    .linha-regra { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
-    .destaque { margin-top: 14px; padding: 12px; border-radius: 8px; background: #eff6ff; font-weight: bold; }
-  </style>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <h1>Gestão Financeira</h1>
@@ -60,93 +43,41 @@
   <!-- Menu 3: Regra das Porcentagens e Subtração -->
   <section id="menu-3" class="card">
     <h2>3° Salário na Regra das Porcentagens</h2>
+    <p class="dica">Personalize as porcentagens de acordo com a sua realidade:</p>
+
+    <div class="grid-pct">
+      <div class="campo-pct">
+        <label for="pct-investimentos">Investimentos (%)</label>
+        <input type="number" id="pct-investimentos" step="0.1" min="0" max="100" />
+      </div>
+      <div class="campo-pct">
+        <label for="pct-reserva">Reserva de emergência (%)</label>
+        <input type="number" id="pct-reserva" step="0.1" min="0" max="100" />
+      </div>
+      <div class="campo-pct">
+        <label for="pct-lazer">Lazer (%)</label>
+        <input type="number" id="pct-lazer" step="0.1" min="0" max="100" />
+      </div>
+      <div class="campo-pct">
+        <label for="pct-desenvolvimento">Desenvolvimento pessoal (%)</label>
+        <input type="number" id="pct-desenvolvimento" step="0.1" min="0" max="100" />
+      </div>
+      <div class="campo-pct">
+        <label for="pct-despesas">Despesas - meta (%)</label>
+        <input type="number" id="pct-despesas" step="0.1" min="0" max="100" />
+      </div>
+    </div>
+
+    <div class="acoes-regra">
+      <button class="btn-acao" onclick="salvarPorcentagens()">Salvar Porcentagens</button>
+      <button class="btn-secundario" onclick="restaurarPadrao()">Restaurar Padrão (30/20/10/10/30)</button>
+    </div>
+
+    <div id="aviso-soma" class="aviso-soma"></div>
     <div id="detalhes-regra"></div>
     <div class="destaque" id="calculo-final"></div>
   </section>
 
-  <script>
-    let estado = JSON.parse(localStorage.getItem("app_financas_v1")) || {
-      salario: 0,
-      despesas: []
-    };
-
-    function salvarEstado() {
-      localStorage.setItem("app_financas_v1", JSON.stringify(estado));
-      renderizar();
-    }
-
-    function formatarMoeda(valor) {
-      return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-    }
-
-    function abrirMenu(num) {
-      [1, 2, 3].forEach((i) => {
-        document.getElementById("menu-" + i).classList.toggle("ativo", i === num);
-        document.getElementById("btn-m" + i).classList.toggle("ativo", i === num);
-      });
-    }
-
-    function salvarSalario() {
-      const val = parseFloat(document.getElementById("input-salario").value);
-      if (isNaN(val) || val < 0) return alert("Digite um valor válido para o salário.");
-      estado.salario = val;
-      salvarEstado();
-      alert("Salário salvo com sucesso!");
-    }
-
-    function adicionarDespesa() {
-      const desc = document.getElementById("input-desc").value.trim();
-      const valor = parseFloat(document.getElementById("input-valor").value);
-      if (!desc || isNaN(valor) || valor <= 0) return alert("Preencha descrição e valor maior que zero.");
-      estado.despesas.push({ id: Date.now(), desc, valor });
-      document.getElementById("input-desc").value = "";
-      document.getElementById("input-valor").value = "";
-      salvarEstado();
-    }
-
-    function removerDespesa(id) {
-      estado.despesas = estado.despesas.filter((item) => item.id !== id);
-      salvarEstado();
-    }
-
-    function renderizar() {
-      document.getElementById("input-salario").value = estado.salario || "";
-      const totalDespesas = estado.despesas.reduce((acc, d) => acc + d.valor, 0);
-      const sobra = estado.salario - totalDespesas;
-
-      document.getElementById("topo-salario").textContent = formatarMoeda(estado.salario);
-      document.getElementById("topo-despesas").textContent = formatarMoeda(totalDespesas);
-      document.getElementById("topo-saldo").textContent = formatarMoeda(sobra);
-
-      const ul = document.getElementById("lista-despesas");
-      ul.innerHTML = estado.despesas.length
-        ? ""
-        : "<li>Nenhuma despesa cadastrada ainda.</li>";
-
-      estado.despesas.forEach((d) => {
-        const li = document.createElement("li");
-        li.innerHTML = `<span>${d.desc} — <strong>${formatarMoeda(d.valor)}</strong></span>
-                        <button class="btn-del" onclick="removerDespesa(${d.id})">Excluir</button>`;
-        ul.appendChild(li);
-      });
-
-      const regras = [
-        { nome: "Investimentos", pct: 0.30, label: "30%" },
-        { nome: "Reserva de emergência", pct: 0.20, label: "20%" },
-        { nome: "Lazer", pct: 0.10, label: "10%" },
-        { nome: "Desenvolvimento pessoal", pct: 0.10, label: "10%" },
-        { nome: "Despesas (meta)", pct: 0.30, label: "30%" }
-      ];
-
-      document.getElementById("detalhes-regra").innerHTML = regras
-        .map((r) => `<div class="linha-regra"><span>${r.nome} (${r.label})</span><strong>${formatarMoeda(estado.salario * r.pct)}</strong></div>`)
-        .join("");
-
-      document.getElementById("calculo-final").innerHTML =
-        `Salário (${formatarMoeda(estado.salario)}) − Total de Despesas (${formatarMoeda(totalDespesas)}) = ${formatarMoeda(sobra)}`;
-    }
-
-    renderizar();
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
