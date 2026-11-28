@@ -71,7 +71,7 @@ function aplicarTema() {
   const btnTema = document.getElementById("btn-tema-escuro");
   if (btnTema) {
     btnTema.setAttribute("aria-pressed", String(estado.temaEscuro));
-    btnTema.textContent = estado.temaEscuro ? "☀️ Tema claro" : "🌙 Tema escuro";
+    btnTema.textContent = estado.temaEscuro ? "Tema claro" : "Tema escuro";
   }
 }
 
@@ -189,7 +189,10 @@ function renderizar() {
     const li = document.createElement("li");
     li.innerHTML = `
       <div class="info-despesa">
-        <span>${d.desc} — <strong>${formatarMoeda(d.valor)}</strong></span>
+        <div class="linha-principal-despesa">
+          <span>${d.desc}</span>
+          <strong>${formatarMoeda(d.valor)}</strong>
+        </div>
         <span class="data-despesa">Data: ${formatarDataBR(d.data)}</span>
       </div>
       <button class="btn-del" onclick="removerDespesa(${d.id})">Excluir</button>
@@ -220,8 +223,11 @@ function renderizar() {
         (d) => `
           <li>
             <div class="info-despesa">
-              <span>${d.desc} — <strong>${formatarMoeda(d.valor)}</strong></span>
-              <span class="data-despesa">${formatarDataBR(d.data)}</span>
+              <div class="linha-principal-despesa">
+                <span>${d.desc}</span>
+                <strong>${formatarMoeda(d.valor)}</strong>
+              </div>
+              <span class="data-despesa">Data: ${formatarDataBR(d.data)}</span>
             </div>
           </li>
         `
@@ -245,7 +251,7 @@ function renderizar() {
     .map((campo) => {
       const pct = Number(estado.porcentagens[campo.chave] || 0);
       const valorCalculado = estado.salario * (pct / 100);
-      return `<div class="linha-regra"><span>${campo.nome} (${formatarPct(pct)})</span><strong>${formatarMoeda(valorCalculado)}</strong></div>`;
+      return `<div class="linha-regra"><span>(${formatarPct(pct)}) ${campo.nome}</span><strong>${formatarMoeda(valorCalculado)}</strong></div>`;
     })
     .join("");
 

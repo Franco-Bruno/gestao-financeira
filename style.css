@@ -1,5 +1,5 @@
 :root {
-  --bg-externo: #d8e4e0;
+  --bg-externo: #0e1318;
   --bg-app: #e6efec;
   --bg-superficie: #f2f6f4;
   --bg-input: #e9f0ed;
@@ -70,7 +70,7 @@ body {
   color: var(--texto-principal);
   border: 3px solid var(--borda-app);
   border-radius: 16px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 }
 
 .topo-cabecalho {
@@ -101,7 +101,7 @@ h3 {
 }
 
 .btn-tema {
-  padding: 7px 12px;
+  padding: 7px 14px;
   border-radius: 999px;
   border: 1px solid var(--borda-suave);
   background: var(--bg-superficie);
@@ -225,7 +225,7 @@ li {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding: 9px 0;
   border-bottom: 1px solid var(--borda-divisor);
 }
@@ -233,7 +233,15 @@ li {
 .info-despesa {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
+  flex: 1;
+}
+
+.linha-principal-despesa {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
 }
 
 .data-despesa {
@@ -261,11 +269,6 @@ li {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-}
-
-.icone-calendario {
-  font-size: 1.35rem;
-  line-height: 1.2;
 }
 
 .resumo-periodo {
@@ -356,6 +359,8 @@ li {
 .linha-regra {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
   padding: 8px 0;
   border-bottom: 1px solid var(--borda-divisor);
 }
