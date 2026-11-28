@@ -436,3 +436,15 @@ li {
   padding: 5px 10px;
   font-size: 0.85rem;
 }
+
+.secao-backup {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 2px solid var(--borda-suave);
+}
+
+.acoes-backup {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}

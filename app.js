@@ -52,6 +52,78 @@ function salvarEstado() {
   renderizar();
 }
 
+function exportarBackupJSON() {
+  const payload = {
+    app: "gestao-financeira-pessoal",
+    versao: 1,
+    exportadoEm: new Date().toISOString(),
+    dados: estado
+  };
+
+  const jsonTexto = JSON.stringify(payload, null, 2);
+  const blob = new Blob([jsonTexto], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `gestao-financeira-backup-${obterDataHojeISO()}.json`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+
+  mostrarAviso("Backup (.json) exportado com sucesso!");
+}
+
+function abrirSeletorBackup() {
+  const inputArquivo = document.getElementById("input-arquivo-backup");
+  if (!inputArquivo) return;
+  inputArquivo.value = "";
+  inputArquivo.click();
+}
+
+function importarBackupJSON(event) {
+  const arquivo = event.target.files && event.target.files[0];
+  if (!arquivo) return;
+
+  const leitor = new FileReader();
+  leitor.onload = function () {
+    try {
+      const parsed = JSON.parse(leitor.result);
+      const fonte = parsed && parsed.dados && typeof parsed.dados === "object" ? parsed.dados : parsed;
+
+      if (!fonte || typeof fonte !== "object" || !Array.isArray(fonte.despesas)) {
+        return mostrarAviso("Arquivo de backup inválido.");
+      }
+
+      const salarioLimpo = Number(fonte.salario);
+      estado = {
+        salario: !isNaN(salarioLimpo) && salarioLimpo >= 0 ? salarioLimpo : 0,
+        despesas: fonte.despesas
+          .filter((item) => item && typeof item.desc === "string" && !isNaN(Number(item.valor)))
+          .map((item) => ({
+            id: Number(item.id) || Date.now() + Math.random(),
+            desc: item.desc.trim(),
+            valor: Number(item.valor),
+            data: item.data || obterDataHojeISO()
+          })),
+        porcentagens: {
+          ...REGRA_PADRAO,
+          ...(fonte.porcentagens && typeof fonte.porcentagens === "object" ? fonte.porcentagens : {})
+        },
+        temaEscuro: Boolean(fonte.temaEscuro)
+      };
+
+      salvarEstado();
+      mostrarAviso("Backup restaurado com sucesso!");
+    } catch (erro) {
+      mostrarAviso("Não foi possível ler o arquivo .json selecionado.");
+    }
+  };
+
+  leitor.readAsText(arquivo);
+}
+
 let timerAviso = null;
 
 function mostrarAviso(mensagem) {

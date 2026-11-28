@@ -40,6 +40,15 @@
     <label for="input-salario">Valor do salário (R$)</label>
     <input type="number" id="input-salario" step="0.01" min="0" placeholder="Ex: 3500.00" />
     <button class="btn-acao" onclick="salvarSalario()">Salvar salário</button>
+    <div class="secao-backup">
+      <h3>Backup e restauração (.json)</h3>
+      <p class="dica">Salve um arquivo com salário, despesas, porcentagens e tema, ou restaure um arquivo salvo anteriormente.</p>
+      <div class="acoes-backup">
+        <button type="button" class="btn-secundario" onclick="exportarBackupJSON()">Exportar backup (.json)</button>
+        <button type="button" class="btn-secundario" onclick="abrirSeletorBackup()">Importar backup (.json)</button>
+        <input type="file" id="input-arquivo-backup" accept=".json,application/json" style="display: none;" onchange="importarBackupJSON(event)" />
+      </div>
+    </div>
   </section>
 
   <!-- Menu 2: Despesas -->
