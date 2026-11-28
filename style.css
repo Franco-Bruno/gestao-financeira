@@ -382,7 +382,7 @@ li {
 }
 
 .scroll-despesas {
-  max-height: 198px;
+  max-height: 120px;
   overflow-y: auto;
   margin-top: 14px;
   padding-right: 4px;
