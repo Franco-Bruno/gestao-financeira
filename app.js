@@ -53,7 +53,8 @@ function salvarEstado() {
 }
 
 function formatarMoeda(valor) {
-  return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const formatado = Math.abs(valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  return valor < 0 ? `- ${formatado}` : formatado;
 }
 
 function formatarPct(valor) {
