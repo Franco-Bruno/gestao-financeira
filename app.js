@@ -1,9 +1,9 @@
 const REGRA_PADRAO = {
-  investimentos: 30,
-  reserva: 20,
+  investimentos: 10,
+  reserva: 15,
   lazer: 10,
-  desenvolvimento: 10,
-  despesas: 30
+  desenvolvimento: 15,
+  despesas: 50
 };
 
 const CAMPOS_REGRA = [
@@ -11,7 +11,7 @@ const CAMPOS_REGRA = [
   { chave: "reserva", nome: "Reserva de emergência", idInput: "pct-reserva" },
   { chave: "lazer", nome: "Lazer", idInput: "pct-lazer" },
   { chave: "desenvolvimento", nome: "Desenvolvimento pessoal", idInput: "pct-desenvolvimento" },
-  { chave: "despesas", nome: "Despesas (meta)", idInput: "pct-despesas" }
+  { chave: "despesas", nome: "Despesas", idInput: "pct-despesas" }
 ];
 
 function obterDataHojeISO() {
@@ -29,11 +29,16 @@ function obterMesAtualYM() {
 let estado = JSON.parse(localStorage.getItem("app_financas_v2")) || {
   salario: 0,
   despesas: [],
-  porcentagens: { ...REGRA_PADRAO }
+  porcentagens: { ...REGRA_PADRAO },
+  temaEscuro: false
 };
 
 if (!estado.porcentagens) {
   estado.porcentagens = { ...REGRA_PADRAO };
+}
+
+if (typeof estado.temaEscuro !== "boolean") {
+  estado.temaEscuro = false;
 }
 
 const dataPadrao = obterDataHojeISO();
@@ -59,6 +64,20 @@ function formatarDataBR(dataISO) {
   if (!dataISO || !/^\d{4}-\d{2}-\d{2}$/.test(dataISO)) return "";
   const [ano, mes, dia] = dataISO.split("-");
   return `${dia}/${mes}/${ano}`;
+}
+
+function aplicarTema() {
+  document.body.classList.toggle("tema-escuro", estado.temaEscuro);
+  const btnTema = document.getElementById("btn-tema-escuro");
+  if (btnTema) {
+    btnTema.setAttribute("aria-pressed", String(estado.temaEscuro));
+    btnTema.textContent = estado.temaEscuro ? "☀️ Tema claro" : "🌙 Tema escuro";
+  }
+}
+
+function alternarTemaEscuro() {
+  estado.temaEscuro = !estado.temaEscuro;
+  salvarEstado();
 }
 
 function abrirMenu(num) {
@@ -132,6 +151,8 @@ function preencherInputsPorcentagem() {
 }
 
 function renderizar() {
+  aplicarTema();
+
   const inputSalario = document.getElementById("input-salario");
   if (document.activeElement !== inputSalario) {
     inputSalario.value = estado.salario || "";
@@ -150,11 +171,14 @@ function renderizar() {
   preencherInputsPorcentagem();
 
   const totalDespesas = estado.despesas.reduce((acc, d) => acc + d.valor, 0);
-  const sobra = estado.salario - totalDespesas;
+  const saldo = estado.salario - totalDespesas;
 
   document.getElementById("topo-salario").textContent = formatarMoeda(estado.salario);
   document.getElementById("topo-despesas").textContent = formatarMoeda(totalDespesas);
-  document.getElementById("topo-saldo").textContent = formatarMoeda(sobra);
+
+  const saldoEl = document.getElementById("topo-saldo");
+  saldoEl.textContent = formatarMoeda(saldo);
+  saldoEl.classList.toggle("saldo-negativo", saldo < 0);
 
   const ul = document.getElementById("lista-despesas");
   ul.innerHTML = estado.despesas.length
@@ -221,12 +245,16 @@ function renderizar() {
     .map((campo) => {
       const pct = Number(estado.porcentagens[campo.chave] || 0);
       const valorCalculado = estado.salario * (pct / 100);
-      return `<div class="linha-regra"><span>(%) ${campo.nome} (${formatarPct(pct)})</span><strong>${formatarMoeda(valorCalculado)}</strong></div>`;
+      return `<div class="linha-regra"><span>${campo.nome} (${formatarPct(pct)})</span><strong>${formatarMoeda(valorCalculado)}</strong></div>`;
     })
     .join("");
 
+  const saldoFormatadoHtml = saldo < 0
+    ? `<span class="saldo-negativo">${formatarMoeda(saldo)}</span>`
+    : formatarMoeda(saldo);
+
   document.getElementById("calculo-final").innerHTML =
-    `Salário (${formatarMoeda(estado.salario)}) − Total de Despesas (${formatarMoeda(totalDespesas)}) = ${formatarMoeda(sobra)}`;
+    `Salário (${formatarMoeda(estado.salario)}) − Total de Despesas (${formatarMoeda(totalDespesas)}) = ${saldoFormatadoHtml}`;
 }
 
 renderizar();

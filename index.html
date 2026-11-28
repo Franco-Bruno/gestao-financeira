@@ -7,12 +7,17 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <h1>Gestão Financeira</h1>
+  <div class="topo-cabecalho">
+    <h1>Gestão Financeira</h1>
+    <button type="button" id="btn-tema-escuro" class="btn-tema" onclick="alternarTemaEscuro()" aria-pressed="false">
+      🌙 Tema escuro
+    </button>
+  </div>
 
   <div class="resumo-topo">
     <div>Salário: <strong id="topo-salario">R$ 0,00</strong></div>
     <div>Despesas: <strong id="topo-despesas">R$ 0,00</strong></div>
-    <div>Sobras (Salário - Despesas): <strong id="topo-saldo">R$ 0,00</strong></div>
+    <div>Saldo: <strong id="topo-saldo">R$ 0,00</strong></div>
   </div>
 
   <div class="menus">
@@ -92,14 +97,14 @@
         <input type="number" id="pct-desenvolvimento" class="input-pct" step="0.1" min="0" max="100" />
       </div>
       <div class="linha-pct-input">
-        <label for="pct-despesas">(%) Despesas (meta)</label>
+        <label for="pct-despesas">(%) Despesas</label>
         <input type="number" id="pct-despesas" class="input-pct" step="0.1" min="0" max="100" />
       </div>
     </div>
 
     <div class="acoes-regra">
       <button class="btn-acao" onclick="salvarPorcentagens()">Salvar Porcentagens</button>
-      <button class="btn-secundario" onclick="restaurarPadrao()">Restaurar Padrão (30/20/10/10/30)</button>
+      <button class="btn-secundario" onclick="restaurarPadrao()">Restaurar Padrão (10/15/10/15/50)</button>
     </div>
 
     <div id="aviso-soma" class="aviso-soma"></div>
