@@ -16,14 +16,14 @@
   </div>
 
   <div class="menus">
-    <button id="btn-m1" class="ativo" onclick="abrirMenu(1)">1° Salário</button>
-    <button id="btn-m2" onclick="abrirMenu(2)">2° Despesas</button>
-    <button id="btn-m3" onclick="abrirMenu(3)">3° Regra %</button>
+    <button id="btn-m1" class="ativo" onclick="abrirMenu(1)">Salário</button>
+    <button id="btn-m2" onclick="abrirMenu(2)">Despesas</button>
+    <button id="btn-m3" onclick="abrirMenu(3)">Salário Dividido em %</button>
   </div>
 
   <!-- Menu 1: Salário -->
   <section id="menu-1" class="card ativo">
-    <h2>1° Cadastrar Salário</h2>
+    <h2>Cadastrar Salário</h2>
     <label for="input-salario">Valor do salário (R$)</label>
     <input type="number" id="input-salario" step="0.01" min="0" placeholder="Ex: 3500.00" />
     <button class="btn-acao" onclick="salvarSalario()">Salvar Salário</button>
@@ -31,40 +31,69 @@
 
   <!-- Menu 2: Despesas -->
   <section id="menu-2" class="card">
-    <h2>2° Cadastrar Despesas</h2>
+    <h2>Cadastrar Despesas</h2>
     <label for="input-desc">Descrição da despesa</label>
     <input type="text" id="input-desc" placeholder="Ex: Aluguel, Mercado, Internet" />
     <label for="input-valor">Valor da despesa (R$)</label>
     <input type="number" id="input-valor" step="0.01" min="0" placeholder="Ex: 900.00" />
+    <label for="input-data">Data da despesa</label>
+    <input type="date" id="input-data" />
     <button class="btn-acao" onclick="adicionarDespesa()">Adicionar Despesa</button>
+
     <ul id="lista-despesas"></ul>
+
+    <div class="sub-calendario" aria-label="Consulta por mês e acumulado anual">
+      <div class="cabecalho-calendario">
+        <span class="icone-calendario" aria-hidden="true">📅</span>
+        <div>
+          <h3>Consulta por Mês e Acumulado Anual</h3>
+          <p class="dica">Escolha um mês (inclusive o mês passado) para ver os gastos do período e o total do ano.</p>
+        </div>
+      </div>
+
+      <label for="filtro-mes-ano">Selecionar mês e ano</label>
+      <input type="month" id="filtro-mes-ano" onchange="renderizar()" />
+
+      <div class="resumo-periodo">
+        <div class="caixa-periodo">
+          <span>Gastos no mês selecionado</span>
+          <strong id="total-mes-selecionado">R$ 0,00</strong>
+        </div>
+        <div class="caixa-periodo">
+          <span>Acumulado no ano (<span id="ano-referencia"></span>)</span>
+          <strong id="total-acumulado-ano">R$ 0,00</strong>
+        </div>
+      </div>
+
+      <ul id="lista-despesas-mes"></ul>
+    </div>
   </section>
 
   <!-- Menu 3: Regra das Porcentagens e Subtração -->
   <section id="menu-3" class="card">
-    <h2>3° Salário na Regra das Porcentagens</h2>
+    <h2>Salário na Regra das Porcentagens</h2>
     <p class="dica">Personalize as porcentagens de acordo com a sua realidade:</p>
 
-    <div class="grid-pct">
-      <div class="campo-pct">
-        <label for="pct-investimentos">Investimentos (%)</label>
-        <input type="number" id="pct-investimentos" step="0.1" min="0" max="100" />
+    <div class="lista-pct">
+      <div class="linha-pct-input">
+        <label for="pct-investimentos">(%) Investimentos</label>
+        <input type="number" id="pct-investimentos" class="input-pct" step="0.1" min="0" max="100" />
       </div>
-      <div class="campo-pct">
-        <label for="pct-reserva">Reserva de emergência (%)</label>
-        <input type="number" id="pct-reserva" step="0.1" min="0" max="100" />
+      <div class="linha-pct-input">
+        <label for="pct-reserva">(%) Reserva de emergência</label>
+        <input type="number" id="pct-reserva" class="input-pct" step="0.1" min="0" max="100" />
       </div>
-      <div class="campo-pct">
-        <label for="pct-lazer">Lazer (%)</label>
-        <input type="number" id="pct-lazer" step="0.1" min="0" max="100" />
+      <div class="linha-pct-input">
+        <label for="pct-lazer">(%) Lazer</label>
+        <input type="number" id="pct-lazer" class="input-pct" step="0.1" min="0" max="100" />
       </div>
-      <div class="campo-pct">
-        <label for="pct-desenvolvimento">Desenvolvimento pessoal (%)</label>
-        <input type="number" id="pct-desenvolvimento" step="0.1" min="0" max="100" />
+      <div class="linha-pct-input">
+        <label for="pct-desenvolvimento">(%) Desenvolvimento pessoal</label>
+        <input type="number" id="pct-desenvolvimento" class="input-pct" step="0.1" min="0" max="100" />
       </div>
-      <div class="campo-pct">
-        <label for="pct-despesas">Despesas - meta (%)</label>
-        <input type="number" id="pct-despesas" step="0.1" min="0" max="100" />
+      <div class="linha-pct-input">
+        <label for="pct-despesas">(%) Despesas (meta)</label>
+        <input type="number" id="pct-despesas" class="input-pct" step="0.1" min="0" max="100" />
       </div>
     </div>
 
