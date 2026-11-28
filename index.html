@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gestão Financeira</title>
+  <title>Gestão financeira pessoal</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="topo-cabecalho">
-    <h1>Gestão Financeira</h1>
+    <h1>Gestão financeira pessoal</h1>
     <button type="button" id="btn-tema-escuro" class="btn-tema" onclick="alternarTemaEscuro()" aria-pressed="false">
       Tema escuro
     </button>
@@ -23,38 +23,44 @@
   <div class="menus">
     <button id="btn-m1" class="ativo" onclick="abrirMenu(1)">Salário</button>
     <button id="btn-m2" onclick="abrirMenu(2)">Despesas</button>
-    <button id="btn-m3" onclick="abrirMenu(3)">Salário Dividido em %</button>
+    <button id="btn-m3" onclick="abrirMenu(3)">Salário dividido em (%)</button>
   </div>
 
   <!-- Menu 1: Salário -->
   <section id="menu-1" class="card ativo">
-    <h2>Cadastrar Salário</h2>
+    <h2>Cadastrar salário</h2>
     <label for="input-salario">Valor do salário (R$)</label>
     <input type="number" id="input-salario" step="0.01" min="0" placeholder="Ex: 3500.00" />
-    <button class="btn-acao" onclick="salvarSalario()">Salvar Salário</button>
+    <button class="btn-acao" onclick="salvarSalario()">Salvar salário</button>
   </section>
 
   <!-- Menu 2: Despesas -->
   <section id="menu-2" class="card">
-    <h2>Cadastrar Despesas</h2>
+    <h2>Cadastrar despesa</h2>
     <label for="input-desc">Descrição da despesa</label>
     <input type="text" id="input-desc" placeholder="Ex: Aluguel, Mercado, Internet" />
     <label for="input-valor">Valor da despesa (R$)</label>
     <input type="number" id="input-valor" step="0.01" min="0" placeholder="Ex: 900.00" />
     <label for="input-data">Data da despesa</label>
     <input type="date" id="input-data" />
-    <button class="btn-acao" onclick="adicionarDespesa()">Adicionar Despesa</button>
+    <button class="btn-acao" onclick="adicionarDespesa()">Adicionar despesa</button>
 
-    <ul id="lista-despesas"></ul>
-
+    <div class="scroll-despesas">
+      <ul id="lista-despesas"></ul>
+    </div>
+    
     <div class="sub-calendario" aria-label="Consulta por mês e acumulado anual">
       <div class="cabecalho-calendario">
         <div>
-          <h3>Consulta por Mês e Acumulado Anual</h3>
+          <h3>Consulta por mês e acumulado anual</h3>
           <p class="dica">Escolha um mês (inclusive o mês passado) para ver os gastos do período e o total do ano.</p>
         </div>
       </div>
 
+      <div class="scroll-despesas">
+        <ul id="lista-despesas-mes"></ul>
+      </div>
+    </div>
       <label for="filtro-mes-ano">Selecionar mês e ano</label>
       <input type="month" id="filtro-mes-ano" onchange="renderizar()" />
 
@@ -102,8 +108,8 @@
     </div>
 
     <div class="acoes-regra">
-      <button class="btn-acao" onclick="salvarPorcentagens()">Salvar Porcentagens</button>
-      <button class="btn-secundario" onclick="restaurarPadrao()">Restaurar Padrão (10/15/10/15/50)</button>
+      <button class="btn-acao" onclick="salvarPorcentagens()">Salvar porcentagens</button>
+      <button class="btn-secundario" onclick="restaurarPadrao()">Restaurar padrão (10, 15, 10, 15, 50)</button>
     </div>
 
     <div id="aviso-soma" class="aviso-soma"></div>

@@ -261,7 +261,7 @@ function renderizar() {
     : formatarMoeda(saldo);
 
   document.getElementById("calculo-final").innerHTML =
-    `Salário (${formatarMoeda(estado.salario)}) − Total de Despesas (${formatarMoeda(totalDespesas)}) = ${saldoFormatadoHtml}`;
+    `Salário (${formatarMoeda(estado.salario)}) − Despesas (${formatarMoeda(totalDespesas)}) = Saldo ${saldoFormatadoHtml}`;
 }
 
 renderizar();

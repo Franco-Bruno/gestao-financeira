@@ -380,3 +380,14 @@ li {
   border: 1px solid var(--borda-suave);
   font-weight: bold;
 }
+
+.scroll-despesas {
+  max-height: 198px;
+  overflow-y: auto;
+  margin-top: 14px;
+  padding-right: 4px;
+}
+
+.scroll-despesas ul {
+  margin-top: 0;
+}
