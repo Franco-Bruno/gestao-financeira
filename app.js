@@ -52,6 +52,19 @@ function salvarEstado() {
   renderizar();
 }
 
+let timerAviso = null;
+
+function mostrarAviso(mensagem) {
+  const el = document.getElementById("aviso-toast");
+  if (!el) return;
+  el.textContent = mensagem;
+  el.classList.add("visivel");
+  clearTimeout(timerAviso);
+  timerAviso = setTimeout(() => {
+    el.classList.remove("visivel");
+  }, 3000);
+}
+
 function formatarMoeda(valor) {
   const formatado = Math.abs(valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   return valor < 0 ? `- ${formatado}` : formatado;
@@ -93,7 +106,7 @@ function salvarSalario() {
   if (isNaN(val) || val < 0) return alert("Digite um valor válido para o salário.");
   estado.salario = val;
   salvarEstado();
-  alert("Salário salvo com sucesso!");
+  mostrarAviso("Salário salvo com sucesso!");
 }
 
 function adicionarDespesa() {
@@ -107,13 +120,29 @@ function adicionarDespesa() {
   salvarEstado();
 }
 
+let idParaExcluir = null;
+
 function removerDespesa(id) {
   const despesa = estado.despesas.find((item) => item.id === id);
   if (!despesa) return;
-  const confirmar = confirm(`Deseja realmente excluir a despesa "${despesa.desc}" (${formatarMoeda(despesa.valor)})?`);
-  if (!confirmar) return;
-  estado.despesas = estado.despesas.filter((item) => item.id !== id);
+  idParaExcluir = id;
+  document.getElementById("texto-confirmacao").textContent =
+    `Deseja realmente excluir a despesa "${despesa.desc}" (${formatarMoeda(despesa.valor)})?`;
+  document.getElementById("caixa-confirmacao").classList.add("visivel");
+}
+
+function confirmarExclusao() {
+  if (idParaExcluir === null) return;
+  estado.despesas = estado.despesas.filter((item) => item.id !== idParaExcluir);
+  idParaExcluir = null;
+  document.getElementById("caixa-confirmacao").classList.remove("visivel");
   salvarEstado();
+  mostrarAviso("Despesa excluída com sucesso!");
+}
+
+function cancelarExclusao() {
+  idParaExcluir = null;
+  document.getElementById("caixa-confirmacao").classList.remove("visivel");
 }
 
 function lerPorcentagensDoFormulario() {
@@ -134,7 +163,7 @@ function salvarPorcentagens() {
   if (resultado.erro) return alert(resultado.erro);
   estado.porcentagens = resultado.valores;
   salvarEstado();
-  alert("Porcentagens atualizadas!");
+  mostrarAviso("Porcentagens atualizadas!");
 }
 
 function restaurarPadrao() {

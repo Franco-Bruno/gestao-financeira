@@ -391,3 +391,48 @@ li {
 .scroll-despesas ul {
   margin-top: 0;
 }
+
+.aviso-toast {
+  display: none;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--ok-bg);
+  color: var(--ok-texto);
+  border: 1px solid var(--borda-suave);
+  font-size: 0.9rem;
+  font-weight: bold;
+}
+
+.aviso-toast.visivel {
+  display: block;
+}
+
+.caixa-confirmacao {
+  display: none;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--alerta-bg);
+  color: var(--alerta-texto);
+  border: 1px solid var(--borda-suave);
+  font-size: 0.9rem;
+  font-weight: bold;
+  gap: 10px;
+  flex-direction: column;
+}
+
+.caixa-confirmacao.visivel {
+  display: flex;
+}
+
+.botoes-confirmacao {
+  display: flex;
+  gap: 8px;
+}
+
+.botoes-confirmacao .btn-secundario {
+  margin-top: 0;
+  padding: 5px 10px;
+  font-size: 0.85rem;
+}

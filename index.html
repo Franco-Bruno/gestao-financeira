@@ -15,6 +15,14 @@
   </div>
 
   <div class="resumo-topo">
+    <div id="aviso-toast" class="aviso-toast" aria-live="polite"></div>
+    <div id="caixa-confirmacao" class="caixa-confirmacao" role="alertdialog" aria-live="assertive">
+      <span id="texto-confirmacao"></span>
+      <div class="botoes-confirmacao">
+        <button type="button" class="btn-del" onclick="confirmarExclusao()">Sim, excluir</button>
+        <button type="button" class="btn-secundario" onclick="cancelarExclusao()">Cancelar</button>
+      </div>
+    </div>
     <div>Salário: <strong id="topo-salario">R$ 0,00</strong></div>
     <div>Despesas: <strong id="topo-despesas">R$ 0,00</strong></div>
     <div>Saldo: <strong id="topo-saldo">R$ 0,00</strong></div>
