@@ -50,7 +50,9 @@ body.tema-escuro {
   --alerta-texto: #e7cf86;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -80,6 +82,12 @@ body {
   gap: 10px;
   margin-bottom: 14px;
   flex-wrap: wrap;
+}
+
+.acoes-topo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 h1 {
@@ -115,6 +123,98 @@ h3 {
   background: var(--primaria);
   border-color: var(--primaria);
   color: var(--primaria-texto);
+}
+
+.menu-tres-pontos-wrap {
+  position: relative;
+}
+
+.btn-tres-pontos {
+  width: 36px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--borda-suave);
+  background: var(--bg-superficie);
+  color: var(--texto-titulo);
+  font-size: 1.2rem;
+  font-weight: bold;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dropdown-opcoes {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 220px;
+  background: var(--bg-superficie);
+  border: 1px solid var(--borda-suave);
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  z-index: 30;
+  overflow: hidden;
+}
+
+.dropdown-opcoes.aberto {
+  display: flex;
+  flex-direction: column;
+}
+
+.dropdown-opcoes button {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--borda-divisor);
+  color: var(--texto-principal);
+  padding: 11px 14px;
+  text-align: left;
+  font-size: 0.9rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.dropdown-opcoes button:last-child {
+  border-bottom: none;
+}
+
+.dropdown-opcoes button:hover {
+  background: var(--bg-destaque);
+}
+
+.painel-resumo-geral {
+  display: none;
+  background: var(--bg-superficie);
+  border: 1px solid var(--borda-app);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.painel-resumo-geral.aberto {
+  display: block;
+}
+
+.cabecalho-painel-geral {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.btn-fechar-painel {
+  margin-top: 0;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+}
+
+.grade-resumo-geral {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
 }
 
 .resumo-topo {
