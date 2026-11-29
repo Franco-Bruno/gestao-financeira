@@ -33,9 +33,6 @@
           <button type="button" role="menuitem" onclick="abrirResumoGeral()">
             Resumo geral (desde o início)
           </button>
-          <button type="button" role="menuitem" onclick="fecharMenuOpcoes(); abrirMenu(1);">
-            Backup / Restauração (.json)
-          </button>
         </div>
       </div>
     </div>
@@ -111,6 +108,9 @@
     <label for="input-valor">Valor da despesa (R$)</label>
     <input type="number" id="input-valor" step="0.01" min="0" placeholder="Ex: 900.00" />
     <label for="input-data">Data da despesa</label>
+    <label for="input-repetir-ate">Repetir até o mês (opcional — para despesas fixas ou parceladas)</label>
+    <input type="month" id="input-repetir-ate" />
+    <p class="dica">Deixe em branco para lançar apenas no mês da data escolhida, ou informe o mês final (ex.: 2027-06) para repetir mês a mês.</p>
     <input type="date" id="input-data" />
     <button class="btn-acao" onclick="adicionarDespesa()">Adicionar despesa</button>
 
@@ -181,7 +181,6 @@
 
     <div id="aviso-soma" class="aviso-soma"></div>
     <div id="detalhes-regra"></div>
-    <div class="destaque" id="calculo-final"></div>
   </section>
 
   <script src="app.js"></script>

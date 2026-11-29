@@ -26,6 +26,23 @@ function obterMesAtualYM() {
   return obterDataHojeISO().slice(0, 7);
 }
 
+function obterLimitesMesISO(ym) {
+  if (!/^\d{4}-\d{2}$/.test(ym)) {
+    const hoje = obterDataHojeISO();
+    return { min: hoje, max: hoje, padrao: hoje };
+  }
+  const [anoStr, mesStr] = ym.split("-");
+  const ano = Number(anoStr);
+  const mes = Number(mesStr);
+  const ultimoDia = new Date(ano, mes, 0).getDate();
+  const diaPadrao = Math.min(Number(obterDataHojeISO().slice(8, 10)), ultimoDia);
+
+  const min = `${anoStr}-${mesStr}-01`;
+  const max = `${anoStr}-${mesStr}-${String(ultimoDia).padStart(2, "0")}`;
+  const padrao = `${anoStr}-${mesStr}-${String(diaPadrao).padStart(2, "0")}`;
+  return { min, max, padrao };
+}
+
 function normalizarSalariosPorMes(fonte) {
   const mapa = {};
   if (fonte && fonte.salariosPorMes && typeof fonte.salariosPorMes === "object") {
@@ -280,9 +297,12 @@ function aoAlterarMesFiltro() {
   const salMes = obterSalarioDoMes(novoMes);
   inputSalario.value = salMes > 0 ? salMes : "";
 
+  const limites = obterLimitesMesISO(novoMes);
   const inputData = document.getElementById("input-data");
-  if (inputData && !inputData.value.startsWith(novoMes + "-")) {
-    inputData.value = `${novoMes}-01`;
+  if (inputData) {
+    inputData.min = limites.min;
+    inputData.max = limites.max;
+    inputData.value = limites.padrao;
   }
 
   salvarEstado();
@@ -297,20 +317,85 @@ function salvarSalario() {
   mostrarAviso(`Salário de ${formatarMesAnoBR(mesAtivo)} salvo com sucesso!`);
 }
 
+function gerarDatasRepeticaoISO(dataInicialISO, mesFinalYM) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dataInicialISO)) {
+    return [obterDataHojeISO()];
+  }
+
+  const mesInicialYM = dataInicialISO.slice(0, 7);
+  if (!mesFinalYM || !/^\d{4}-\d{2}$/.test(mesFinalYM) || mesFinalYM <= mesInicialYM) {
+    return [dataInicialISO];
+  }
+
+  const diaDesejado = Number(dataInicialISO.slice(8, 10));
+  const [anoIni, mesIni] = mesInicialYM.split("-").map(Number);
+  const [anoFim, mesFim] = mesFinalYM.split("-").map(Number);
+
+  const datas = [];
+  let anoAtual = anoIni;
+  let mesAtual = mesIni;
+
+  while (anoAtual < anoFim || (anoAtual === anoFim && mesAtual <= mesFim)) {
+    const ultimoDiaMes = new Date(anoAtual, mesAtual, 0).getDate();
+    const diaAjustado = Math.min(diaDesejado, ultimoDiaMes);
+    const anoStr = String(anoAtual);
+    const mesStr = String(mesAtual).padStart(2, "0");
+    const diaStr = String(diaAjustado).padStart(2, "0");
+    datas.push(`${anoStr}-${mesStr}-${diaStr}`);
+
+    mesAtual += 1;
+    if (mesAtual > 12) {
+      mesAtual = 1;
+      anoAtual += 1;
+    }
+  }
+
+  return datas;
+}
+
 function adicionarDespesa() {
   const desc = document.getElementById("input-desc").value.trim();
   const valor = parseFloat(document.getElementById("input-valor").value);
-  const data = document.getElementById("input-data").value || obterDataHojeISO();
-  if (!desc || isNaN(valor) || valor <= 0) return alert("Preencha descrição e valor maior que zero.");
+  const mesAtivo = obterMesAtivo();
+  const limites = obterLimitesMesISO(mesAtivo);
+  const inputData = document.getElementById("input-data");
+  const inputRepetirAte = document.getElementById("input-repetir-ate");
 
-  estado.despesas.push({ id: Date.now(), desc, valor, data });
-  if (/^\d{4}-\d{2}-\d{2}$/.test(data)) {
-    estado.mesReferencia = data.slice(0, 7);
+  let data = inputData && inputData.value ? inputData.value : limites.padrao;
+  const repetirAteYM = inputRepetirAte && inputRepetirAte.value ? inputRepetirAte.value : "";
+
+  if (!desc || isNaN(valor) || valor <= 0) {
+    return alert("Preencha descrição e valor maior que zero.");
   }
+
+  if (!data.startsWith(mesAtivo + "-")) {
+    data = limites.padrao;
+    if (inputData) inputData.value = data;
+  }
+
+  const datasGeradas = gerarDatasRepeticaoISO(data, repetirAteYM);
+  const baseId = Date.now();
+
+  datasGeradas.forEach((dataItem, indice) => {
+    estado.despesas.push({
+      id: baseId + indice,
+      desc: datasGeradas.length > 1 ? `${desc} (${indice + 1}/${datasGeradas.length})` : desc,
+      valor,
+      data: dataItem
+    });
+  });
 
   document.getElementById("input-desc").value = "";
   document.getElementById("input-valor").value = "";
+  if (inputRepetirAte) inputRepetirAte.value = "";
+
   salvarEstado();
+
+  if (datasGeradas.length > 1) {
+    mostrarAviso(`Despesa repetida em ${datasGeradas.length} meses (${formatarMesAnoBR(mesAtivo)} até ${formatarMesAnoBR(datasGeradas[datasGeradas.length - 1].slice(0, 7))}).`);
+  } else {
+    mostrarAviso(`Despesa adicionada em ${formatarMesAnoBR(mesAtivo)}.`);
+  }
 }
 
 let idParaExcluir = null;
@@ -390,9 +475,19 @@ function renderizar() {
     inputSalario.value = salarioMes > 0 ? salarioMes : "";
   }
 
+  const limitesMes = obterLimitesMesISO(mesSelecionado);
   const inputData = document.getElementById("input-data");
-  if (!inputData.value) {
-    inputData.value = obterDataHojeISO();
+  if (inputData) {
+    inputData.min = limitesMes.min;
+    inputData.max = limitesMes.max;
+    if (!inputData.value || !inputData.value.startsWith(mesSelecionado + "-")) {
+      inputData.value = limitesMes.padrao;
+    }
+  }
+
+  const inputRepetirAte = document.getElementById("input-repetir-ate");
+  if (inputRepetirAte) {
+    inputRepetirAte.min = mesSelecionado;
   }
 
   preencherInputsPorcentagem();
@@ -402,7 +497,6 @@ function renderizar() {
   document.getElementById("ano-referencia").textContent = anoSelecionado;
   document.getElementById("ano-regra-referencia").textContent = anoSelecionado;
 
-  // Dados exclusivos do mês selecionado
   const despesasDoMes = estado.despesas.filter((d) => (d.data || "").startsWith(mesSelecionado + "-"));
   const totalMes = despesasDoMes.reduce((acc, d) => acc + d.valor, 0);
   const saldoMes = salarioMes - totalMes;
@@ -414,13 +508,12 @@ function renderizar() {
   saldoEl.textContent = formatarMoeda(saldoMes);
   saldoEl.classList.toggle("saldo-negativo", saldoMes < 0);
 
-  // Lista geral de despesas
   const ul = document.getElementById("lista-despesas");
-  ul.innerHTML = estado.despesas.length
+  ul.innerHTML = despesasDoMes.length
     ? ""
-    : "<li>Nenhuma despesa cadastrada ainda.</li>";
+    : `<li>Nenhuma despesa cadastrada em ${formatarMesAnoBR(mesSelecionado)}.</li>`;
 
-  estado.despesas.forEach((d) => {
+  despesasDoMes.forEach((d) => {
     const li = document.createElement("li");
     li.innerHTML = `
       <div class="info-despesa">
@@ -435,7 +528,6 @@ function renderizar() {
     ul.appendChild(li);
   });
 
-  // Acumulado anual (ano do mês selecionado)
   const totalAnoDespesas = estado.despesas
     .filter((d) => (d.data || "").startsWith(anoSelecionado + "-"))
     .reduce((acc, d) => acc + d.valor, 0);
@@ -443,8 +535,6 @@ function renderizar() {
   const totalAnoSalarios = Object.entries(estado.salariosPorMes)
     .filter(([ym]) => ym.startsWith(anoSelecionado + "-"))
     .reduce((acc, [, val]) => acc + Number(val || 0), 0);
-
-  const saldoAno = totalAnoSalarios - totalAnoDespesas;
 
   document.getElementById("total-mes-selecionado").textContent = formatarMoeda(totalMes);
   document.getElementById("total-acumulado-ano").textContent = formatarMoeda(totalAnoDespesas);
@@ -470,7 +560,6 @@ function renderizar() {
       .join("");
   }
 
-  // Resumo geral desde o início (menu 3 pontos)
   const salarioTotalGeral = Object.values(estado.salariosPorMes)
     .reduce((acc, val) => acc + Number(val || 0), 0);
   const despesasTotalGeral = estado.despesas
@@ -488,7 +577,6 @@ function renderizar() {
     elGeralSaldo.classList.toggle("saldo-negativo", saldoTotalGeral < 0);
   }
 
-  // Regra de alocação (%) com base no salário anual do ano selecionado
   const somaPct = CAMPOS_REGRA.reduce((acc, c) => acc + Number(estado.porcentagens[c.chave] || 0), 0);
   const somaArredondada = Math.round(somaPct * 100) / 100;
   const avisoEl = document.getElementById("aviso-soma");
@@ -508,13 +596,6 @@ function renderizar() {
       return `<div class="linha-regra"><span>(${formatarPct(pct)}) ${campo.nome}</span><strong>${formatarMoeda(valorCalculado)}</strong></div>`;
     })
     .join("");
-
-  const saldoAnoHtml = saldoAno < 0
-    ? `<span class="saldo-negativo">${formatarMoeda(saldoAno)}</span>`
-    : formatarMoeda(saldoAno);
-
-  document.getElementById("calculo-final").innerHTML =
-    `Salário anual ${formatarMoeda(totalAnoSalarios)} - Despesa anual ${formatarMoeda(totalAnoDespesas)} = Saldo anual ${saldoAnoHtml}`;
 }
 
 renderizar();
