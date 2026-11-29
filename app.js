@@ -592,7 +592,7 @@ function renderizar() {
   document.getElementById("detalhes-regra").innerHTML = CAMPOS_REGRA
     .map((campo) => {
       const pct = Number(estado.porcentagens[campo.chave] || 0);
-      const valorCalculado = totalAnoSalarios * (pct / 100);
+      const valorCalculado = salarioMes * (pct / 100);
       return `<div class="linha-regra"><span>(${formatarPct(pct)}) ${campo.nome}</span><strong>${formatarMoeda(valorCalculado)}</strong></div>`;
     })
     .join("");

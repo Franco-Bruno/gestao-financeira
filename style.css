@@ -401,6 +401,10 @@ li {
   color: var(--texto-titulo);
 }
 
+.caixa-periodo strong.saldo-negativo {
+  color: var(--saldo-negativo);
+}
+
 .dica {
   margin-top: 4px;
   margin-bottom: 8px;
